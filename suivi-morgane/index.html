@@ -84,7 +84,7 @@ dialog pre{white-space:pre-wrap;font:14px/1.5 Poppins;background:var(--card);pad
   <label class="f" style="width:150px">Date<input type="date" id="date"></label>
   <button class="btn" id="save">Enregistrer</button>
 </div></div>
-<dialog id="dlg"><h3 style="margin-top:0">Récap à envoyer à Jyoti</h3><pre id="recap"></pre><div class="row"><a class="btn" id="wa" href="https://wa.me/" target="_blank" rel="noopener" style="text-decoration:none">Envoyer sur WhatsApp</a><button class="btn ghost" id="copy">Copier</button><button class="btn ghost" id="close">Fermer</button><span class="msg" id="copied"></span></div></dialog>
+<dialog id="dlg"><h3 style="margin-top:0">Récap à envoyer à Jyoti</h3><pre id="recap"></pre><div class="row"><a class="btn" id="wa" href="https://api.whatsapp.com/send" target="_blank" rel="noopener" style="text-decoration:none">Envoyer sur WhatsApp</a><button class="btn ghost" id="copy">Copier</button><button class="btn ghost" id="close">Fermer</button><span class="msg" id="copied"></span></div></dialog>
 
 <script>
 {
@@ -190,7 +190,7 @@ function recap(s){
   return `${dots[i++%dots.length]} ${ex.n}${d?' : '+d:''}${it.rpe?` (ressenti ${it.rpe}/10)`:''}${it.note?`\n   ${it.note}`:''}`}).filter(Boolean);
  return `Morgane – ${p.name} – ${fmtD(s.date,s.when)}\n${s.note?s.note+'\n':''}\n`+lines.join('\n');
 }
-function showRecap(s){const t=recap(s);$('#recap').textContent=t;$('#wa').href='https://wa.me/?text='+encodeURIComponent(t);$('#copied').textContent='';$('#dlg').showModal()}
+function showRecap(s){const t=recap(s);$('#recap').textContent=t;$('#wa').href='https://api.whatsapp.com/send?text='+encodeURIComponent(t);$('#copied').textContent='';$('#dlg').showModal()}
 
 const timers={};
 document.addEventListener('click',e=>{
