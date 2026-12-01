@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendrier de l'Avent Gainage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: en-tête à gauche, grille de 24 cases numérotées (4 colonnes mobile, 6 desktop), fiche exercice en feuille modale. */
+:root{
+  /* Univers unique : vert sapin, rouge de Noël, or, blanc neige */
+  --bg:#0f3d2e;
+  --surface:#17513d;
+  --ink:#fdf8ee;
+  --muted:#bcd2c6;
+  --line:#34705a;
+  --pink:#c8102e;
+  --pink-deep:#f0c75e;
+  --pink-soft:#1f5c46;
+  --on-pink:#ffffff;
+  --gold:#f0c75e;
+  --display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background-image:radial-gradient(circle,rgba(255,255,255,.45) 1.2px,transparent 1.7px),radial-gradient(circle,rgba(255,255,255,.25) 1px,transparent 1.5px);background-size:90px 90px,60px 60px;background-position:10px 20px,40px 55px;background-color:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:880px;margin:0 auto;padding:28px 16px 56px;display:flex;flex-direction:column;gap:24px}
+header{display:flex;flex-direction:column;gap:10px}
+.brand{font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--pink-deep);background:none;border:0;padding:0;text-align:left;font-family:var(--body);cursor:default;width:max-content}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(34px,9vw,60px);line-height:.98;margin:0;letter-spacing:-.02em;text-wrap:balance}
+h1 em{font-style:normal;color:var(--gold)}
+.lede{margin:0;color:var(--muted);max-width:52ch}
+.progress{display:flex;align-items:center;gap:12px;margin-top:6px}
+.bar{flex:1;height:8px;border-radius:99px;background:var(--pink-soft);overflow:hidden;max-width:320px}
+.bar i{display:block;height:100%;width:0;background:var(--gold);border-radius:99px;transition:width .4s}
+.count{font-weight:700;font-variant-numeric:tabular-nums;font-size:14px}
+.preview-flag{display:none;font-size:12px;font-weight:700;color:#0f3d2e;background:var(--gold);border-radius:99px;padding:2px 10px;width:max-content}
+.preview .preview-flag{display:block}
+
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;list-style:none;margin:0;padding:0}
+@media (min-width:640px){.grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}}
+.door{position:relative;width:100%;aspect-ratio:1/1.12;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-family:var(--body);cursor:pointer;padding:8px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;overflow:hidden;transition:transform .15s}
+.door:hover{transform:translateY(-2px)}
+.door:focus-visible,.btn:focus-visible,.close:focus-visible,.done input:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.door .n{font-family:var(--display);font-weight:800;font-size:clamp(24px,7vw,34px);line-height:1;font-variant-numeric:tabular-nums}
+.door .t{font-size:11px;font-weight:600;line-height:1.2;color:var(--muted);overflow-wrap:anywhere}
+/* à ouvrir */
+.door.ready{background:var(--pink);border-color:var(--pink);color:var(--on-pink)}
+.door.ready .t{color:var(--on-pink)}
+/* verrouillée */
+.door.locked{background:var(--bg);border-style:dashed;color:var(--muted)}
+.door.locked .n{opacity:.55}
+/* ouverte */
+.door.open{background:var(--surface)}
+.door.open .n{color:var(--pink-deep)}
+.door.done::after{content:"";position:absolute;top:8px;right:8px;width:18px;height:18px;border-radius:50%;background:var(--pink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.5l2.6 2.6L13 6.5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+.door.today{box-shadow:0 0 0 3px var(--gold)}
+
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin:0;padding:0;list-style:none}
+.legend li{display:flex;align-items:center;gap:6px}
+.sw{width:14px;height:14px;border-radius:4px;border:1.5px solid var(--line);background:var(--surface)}
+.sw.r{background:var(--pink);border-color:var(--pink)}
+.sw.l{background:var(--bg);border-style:dashed}
+
+dialog{border:0;padding:0;background:transparent;width:min(520px,100%);max-width:100%;margin:auto auto 0;color:var(--ink)}
+@media (min-width:640px){dialog{margin:auto}}
+dialog::backdrop{background:rgba(4,20,14,.7)}
+.sheet{background:var(--bg);border-radius:22px 22px 0 0;padding:22px 20px 26px;display:flex;flex-direction:column;gap:14px;border:1.5px solid var(--line)}
+@media (min-width:640px){.sheet{border-radius:22px}}
+.sheet-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.day{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--pink-deep)}
+.close{background:var(--surface);border:1.5px solid var(--line);color:var(--ink);border-radius:99px;width:36px;height:36px;font-size:18px;line-height:1;cursor:pointer;flex:none}
+h2{font-family:var(--display);font-weight:800;font-size:30px;line-height:1.05;margin:0;letter-spacing:-.01em;text-wrap:balance}
+.dose{display:inline-block;background:var(--pink-soft);color:var(--ink);font-weight:700;border-radius:99px;padding:5px 14px;width:max-content;max-width:100%}
+.goal{margin:0;font-size:14px;color:var(--muted)}
+.cues{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.video{border:1.5px dashed var(--line);border-radius:14px;padding:14px;background:var(--surface);font-size:14px;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--pink);color:var(--on-pink);font-weight:700;border-radius:99px;padding:11px 20px;text-decoration:none;border:0;font-family:var(--body);font-size:15px;cursor:pointer}
+.done{display:flex;align-items:center;gap:10px;font-weight:600;cursor:pointer}
+.done input{width:22px;height:22px;accent-color:var(--pink)}
+.lockmsg{margin:0;color:var(--muted)}
+footer{font-size:13px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <header>
+    <button class="brand" id="brand" type="button" aria-label="Fit With Jyoti">Fit With Jyoti</button>
+    <h1>Calendrier de l'Avent <em>gainage</em> <span aria-hidden="true" style="color:var(--gold)">★</span></h1>
+    <p class="lede">Un exercice par jour, du 1<sup>er</sup> au 24 décembre. Quelques minutes suffisent. Ouvre la case du jour, regarde la vidéo et coche quand c'est fait.</p>
+    <span class="preview-flag">Mode aperçu coach : toutes les cases sont ouvertes</span>
+    <div class="progress" aria-live="polite">
+      <div class="bar"><i id="bar"></i></div>
+      <span class="count" id="count">0 / 24 faits</span>
+    </div>
+  </header>
+
+  <ol class="grid" id="grid"></ol>
+
+  <ul class="legend">
+    <li><span class="sw r"></span>À ouvrir</li>
+    <li><span class="sw"></span>Déjà ouverte</li>
+    <li><span class="sw l"></span>Pas encore disponible</li>
+  </ul>
+
+  <footer>Écoute ton corps : arrête en cas de douleur et adapte la durée à ton niveau.<br>N'hésite pas à m'envoyer ta photo ou à me poser des questions.
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px">
+      <a class="btn" href="https://wa.me/32470516336" target="_blank" rel="noopener">WhatsApp : 0470 51 63 36</a>
+      <a class="btn" style="background:var(--gold);color:#0f3d2e" href="https://www.instagram.com/fit_w_jyoti/" target="_blank" rel="noopener">Instagram : @fit_w_jyoti</a>
+    </div>
+  </footer>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlg-title">
+  <div class="sheet" id="sheet"></div>
+</dialog>
+
+<script>
+// Pour ajouter une vidéo : coller le lien (Instagram, YouTube…) dans "video" du jour concerné.
+const YEAR = 2026;
+const DAYS = [
+ {n:"Planche avant-bras", dose:"3 × 20 à 30 s", cues:["Coudes sous les épaules, corps aligné de la tête aux talons","Légère rétroversion du bassin, plancher pelvien et transverse engagés","Respire, ne bloque pas l'air"], video:""},
+ {n:"Dead bug", dose:"1 minute", goal:"Objectif du mois : 4 minutes", cues:["Bas du dos plaqué au sol du début à la fin","Bras et jambe opposés s'éloignent lentement","Expire à chaque extension"], video:""},
+ {n:"Superman", dose:"1 minute", goal:"Objectif du mois : 4 minutes", cues:["Allongé sur le ventre, regard vers le sol","Décolle bras et jambes sans cambrer fort","Plancher pelvien engagé, pubis ancré au sol, épaules loin des oreilles"], video:""},
+ {n:"Planche latérale", dose:"3 × 20 s par côté", cues:["Coude sous l'épaule","Bassin haut, corps en ligne droite","Version plus douce : genou du bas au sol"], video:""},
+ {n:"Bird dog", dose:"3 × 8 par côté", cues:["À quatre pattes, dos plat","Tends bras et jambe opposés sans bouger le bassin","Marque une pause d'une seconde en haut"], video:""},
+ {n:"Pont fessier", dose:"3 × 12", cues:["Pieds à largeur de bassin, talons proches des fesses","Rétroversion du bassin, puis monte en poussant dans les talons","Redescends vertèbre par vertèbre"], video:""},
+ {n:"Star plank", dose:"3 × 15 s par côté", cues:["Pars de la planche latérale","Lève le bras et la jambe du dessus en étoile","Garde le bassin haut et fixe","Si ce n'est pas possible, garde la jambe du bas fléchie au sol"], video:""},
+ {n:"Dead bug", dose:"2 minutes", goal:"Objectif du mois : 4 minutes", cues:["Bas du dos plaqué au sol","Mouvement lent et régulier","Fais une courte pause si le dos décolle"], video:""},
+ {n:"Superman", dose:"2 minutes", goal:"Objectif du mois : 4 minutes", cues:["Regard vers le sol, nuque longue","Monte et descends en contrôle","Plancher pelvien engagé pour protéger le bas du dos"], video:""},
+ {n:"Copenhagen plank, genou plié", dose:"3 × 15 s par côté", cues:["Jambe du dessus tendue au sol, genou du bas plié","Soulève le bassin, corps aligné","Tu dois sentir l'intérieur de la cuisse"], video:""},
+ {n:"Activation scapulaire Y-T-W", dose:"3 × 8 de chaque lettre", cues:["Allongé sur le ventre, front au sol","Dessine Y, puis T, puis W avec les bras","Serre les omoplates, épaules basses"], video:""},
+ {n:"Hundred (Pilates)", dose:"100 battements", cues:["Jambes en table ou tendues à 45°","Petits battements de bras rapides","Inspire sur 5 battements, expire sur 5"], video:""},
+ {n:"Planche, touches d'épaules", dose:"3 × 10 par côté", cues:["Planche bras tendus, pieds écartés","Touche l'épaule opposée sans tourner le bassin","Plus lent, c'est plus efficace"], video:""},
+ {n:"Dead bug", dose:"3 minutes", goal:"Objectif du mois : 4 minutes", cues:["Bas du dos plaqué au sol","Garde le même rythme jusqu'au bout","Souffle long à chaque extension"], video:""},
+ {n:"Superman", dose:"3 minutes", goal:"Objectif du mois : 4 minutes", cues:["Nuque longue, regard vers le sol","Amplitude modérée, sans à-coups","Micro-pause autorisée, puis repars"], video:""},
+ {n:"Planche latérale avec rotation", dose:"3 × 8 par côté", cues:["Bras du dessus tendu vers le plafond","Passe-le sous le buste en tournant la cage thoracique","Bassin haut pendant toute la série"], video:""},
+ {n:"Bear plank", dose:"3 × 20 s", cues:["À quatre pattes, orteils crochetés","Décolle les genoux de 2 cm","Dos plat, respiration calme"], video:""},
+ {n:"Swimming (Pilates)", dose:"3 × 20 s", cues:["Allongé sur le ventre, bras devant","Bats bras et jambes opposés en alternance","Buste légèrement décollé, plancher pelvien et transverse engagés"], video:""},
+ {n:"Copenhagen plank, jambe tendue", dose:"3 × 15 s par côté", cues:["Jambe du dessus tendue, pied au sol, jambe du bas tendue","Corps en ligne droite, bassin haut","Pour aller plus loin, essaie avec la cheville du dessus posée sur un banc","Reviens à la version genou plié si besoin"], video:""},
+ {n:"Dead bug", dose:"4 minutes", goal:"Objectif atteint aujourd'hui !", cues:["C'est le jour de l'objectif","Bas du dos plaqué au sol","Régularité avant vitesse"], video:""},
+ {n:"Superman", dose:"4 minutes", goal:"Objectif atteint aujourd'hui !", cues:["C'est le jour de l'objectif","Plancher pelvien engagé, nuque longue","Respire tout au long de l'effort"], video:""},
+ {n:"Planche latérale, hip dips", dose:"3 × 10 par côté", cues:["Descends le bassin vers le sol sans le poser","Remonte plus haut que la ligne droite","Épaule stable au-dessus du coude"], video:""},
+ {n:"Roll-up (Pilates)", dose:"3 × 6", cues:["Allongé, bras au-dessus de la tête","Enroule la colonne vertèbre par vertèbre","Redescends aussi lentement que tu es monté"], video:""},
+ {n:"Circuit final", dose:"2 tours, 30 s par exercice", cues:["Planche, dead bug, Superman","Planche latérale de chaque côté, star plank de chaque côté","Bravo, tu as terminé le calendrier !"], video:""}
+];
+
+// Réorganisation : 6 exercices par semaine, puis un défi le 7e jour qui reprend la semaine.
+(function(){
+  const o=DAYS.slice(), p=i=>o[i-1];
+  const defi=(s,list)=>({n:"Défi de la semaine "+s, dose:"1 tour, enchaîne les 6 exercices", goal:"Tu reprends tout ce que tu as fait cette semaine", cues:list, video:""});
+  const d1=defi(1,["Planche avant-bras : 30 s","Dead bug : 1 minute","Superman : 1 minute","Planche latérale : 20 s par côté","Bird dog : 8 par côté","Pont fessier : 12 répétitions"]);
+  const d2=defi(2,["Star plank : 15 s par côté","Dead bug : 2 minutes","Superman : 2 minutes","Copenhagen plank, genou plié : 15 s par côté","Activation scapulaire Y-T-W : 8 de chaque lettre","Hundred : 100 battements"]);
+  const d3=defi(3,["Planche, touches d'épaules : 10 par côté","Dead bug : 3 minutes","Superman : 3 minutes","Planche latérale avec rotation : 8 par côté","Copenhagen plank, jambe tendue : 15 s par côté","Swimming : 20 s"]);
+  const n=[p(1),p(2),p(3),p(4),p(5),p(6),d1,p(7),p(8),p(9),p(10),p(11),p(12),d2,p(13),p(14),p(15),p(16),p(19),p(18),d3,p(20),p(21),p(24)];
+  DAYS.length=0; n.forEach(x=>DAYS.push(x));
+})();
+
+const KEY="avent-gainage-2026";
+let state={opened:[],done:[]};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&Array.isArray(s.opened)&&Array.isArray(s.done))state=s;}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+
+let preview=false;
+const app=document.getElementById("app"),grid=document.getElementById("grid"),dlg=document.getElementById("dlg"),sheet=document.getElementById("sheet");
+
+function unlocked(d){return preview||new Date()>=new Date(YEAR,11,d);}
+function isToday(d){const t=new Date();return t.getFullYear()===YEAR&&t.getMonth()===11&&t.getDate()===d;}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+
+function render(){
+  grid.innerHTML="";
+  DAYS.forEach((x,i)=>{
+    const d=i+1,li=document.createElement("li"),b=document.createElement("button");
+    b.type="button";
+    const un=unlocked(d),op=state.opened.includes(d),dn=state.done.includes(d);
+    b.className="door "+(!un?"locked":op?"open":"ready")+(dn?" done":"")+(isToday(d)?" today":"");
+    const label=!un?"Le "+d+" déc.":op?x.n:"Ouvrir";
+    b.innerHTML='<span class="n">'+d+'</span><span class="t">'+esc(label)+'</span>';
+    b.setAttribute("aria-label","Jour "+d+", "+(!un?"pas encore disponible":op?x.n+(dn?", fait":""):"à ouvrir"));
+    b.addEventListener("click",()=>openDay(d));
+    li.appendChild(b);grid.appendChild(li);
+  });
+  const c=state.done.length;
+  document.getElementById("count").textContent=c+" / 24 faits";
+  document.getElementById("bar").style.width=(c/24*100)+"%";
+}
+
+function openDay(d){
+  const x=DAYS[d-1];
+  const top='<div class="sheet-top"><span class="day">Jour '+d+' · '+d+(d===1?"er":"")+' décembre</span><button class="close" type="button" id="close" aria-label="Fermer">×</button></div>';
+  if(!unlocked(d)){
+    sheet.innerHTML=top+'<h2 id="dlg-title">Encore un peu de patience</h2><p class="lockmsg">Cette case s\'ouvre le '+d+(d===1?"er":"")+' décembre. Reviens ce jour-là pour découvrir ton exercice.</p>';
+  }else{
+    if(!state.opened.includes(d)){state.opened.push(d);save();}
+    const vid=x.video
+      ?'<a class="btn" href="'+esc(x.video)+'" target="_blank" rel="noopener">▶ Voir la démonstration</a>'
+      :'<div class="video">La vidéo de démonstration arrive bientôt.</div>';
+    sheet.innerHTML=top
+      +'<h2 id="dlg-title">'+esc(x.n)+'</h2>'
+      +'<span class="dose">'+esc(x.dose)+'</span>'
+      +(x.goal?'<p class="goal">'+esc(x.goal)+'</p>':'')
+      +'<ul class="cues">'+x.cues.map(c=>'<li>'+esc(c)+'</li>').join("")+'</ul>'
+      +vid
+      +'<label class="done" for="done-'+d+'"><input type="checkbox" id="done-'+d+'"'+(state.done.includes(d)?" checked":"")+'> J\'ai fait l\'exercice</label>';
+    sheet.querySelector("#done-"+d).addEventListener("change",e=>{
+      state.done=state.done.filter(v=>v!==d);
+      if(e.target.checked)state.done.push(d);
+      save();render();
+    });
+  }
+  sheet.querySelector("#close").addEventListener("click",()=>dlg.close());
+  render();
+  if(!dlg.open)dlg.showModal();
+}
+dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close();});
+
+// Aperçu coach : 5 appuis rapides sur « Fit With Jyoti »
+let taps=0,timer=null;
+document.getElementById("brand").addEventListener("click",()=>{
+  taps++;clearTimeout(timer);timer=setTimeout(()=>taps=0,1500);
+  if(taps>=5){taps=0;preview=!preview;app.classList.toggle("preview",preview);render();}
+});
+
+render();
+</script>
+</body>
+</html>
