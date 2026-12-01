@@ -79,6 +79,11 @@ h2{font-family:var(--display);font-weight:800;font-size:30px;line-height:1.05;ma
 .goal{margin:0;font-size:14px;color:var(--muted)}
 .cues{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
 .video{border:1.5px dashed var(--line);border-radius:14px;padding:14px;background:var(--surface);font-size:14px;color:var(--muted)}
+.vids{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.vid{flex:none;width:min(62%,220px);margin:0;scroll-snap-align:start;display:flex;flex-direction:column;gap:6px}
+.vid video{width:100%;aspect-ratio:9/16;border-radius:14px;background:#000;display:block;object-fit:cover}
+.vid figcaption{font-size:13px;font-weight:600;color:var(--muted);line-height:1.3}
+.sheet{max-height:92vh;overflow-y:auto}
 .btn{display:inline-flex;align-items:center;gap:8px;background:var(--pink);color:var(--on-pink);font-weight:700;border-radius:99px;padding:11px 20px;text-decoration:none;border:0;font-family:var(--body);font-size:15px;cursor:pointer}
 .done{display:flex;align-items:center;gap:10px;font-weight:600;cursor:pointer}
 .done input{width:22px;height:22px;accent-color:var(--pink)}
@@ -161,6 +166,21 @@ const DAYS = [
   DAYS.length=0; n.forEach(x=>DAYS.push(x));
 })();
 
+// Capsules vidéo : fichiers du dossier videos/, associés aux exercices par leur nom.
+(function(){
+  const V={
+    "Planche avant-bras":[["01_planche_genoux","Option sur les genoux"],["02_planche_complete","Planche complète"]],
+    "Dead bug":[["08_dead_bug_statique","Dead bug statique"],["09_dead_bug_alterne","Dead bug alterné"]],
+    "Superman":[["12_allongee_ventre_front_sur_les_mains","Position de départ, front sur les mains"],["11_extension_dorsale_bras_le_long_du_corps","Option : bras le long du corps"],["10_superman","Superman"]],
+    "Planche latérale":[["04_gainage_lateral_genoux_flechis","Option genoux fléchis"],["05_gainage_lateral_jambes_tendues","Jambes tendues"]],
+    "Bird dog":[["14_bird_dog_profil","Vue de profil"],["15_bird_dog_face","Vue de face"]],
+    "Pont fessier":[["06_pont_fessier","Pont fessier"],["07_pont_fessier_une_jambe","Pour aller plus loin : une jambe"]],
+    "Star plank":[["03_gainage_lateral_jambe_levee","Gainage latéral, jambe levée"]],
+    "Défi de la semaine 1":[["13_chat_vache","Récupération : chat-vache"],["16_posture_de_l_enfant","Récupération : posture de l'enfant"]]
+  };
+  DAYS.forEach(d=>{d.videos=V[d.n]||[];});
+})();
+
 const KEY="avent-gainage-2026";
 let state={opened:[],done:[]};
 try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&Array.isArray(s.opened)&&Array.isArray(s.done))state=s;}catch(e){}
@@ -198,7 +218,9 @@ function openDay(d){
     sheet.innerHTML=top+'<h2 id="dlg-title">Encore un peu de patience</h2><p class="lockmsg">Cette case s\'ouvre le '+d+(d===1?"er":"")+' décembre. Reviens ce jour-là pour découvrir ton exercice.</p>';
   }else{
     if(!state.opened.includes(d)){state.opened.push(d);save();}
-    const vid=x.video
+    const vid=(x.videos&&x.videos.length)
+      ?'<div class="vids">'+x.videos.map(v=>'<figure class="vid"><video controls playsinline preload="none" poster="videos/'+v[0]+'.jpg" src="videos/'+v[0]+'.mp4"></video><figcaption>'+esc(v[1])+'</figcaption></figure>').join("")+'</div>'
+      :x.video
       ?'<a class="btn" href="'+esc(x.video)+'" target="_blank" rel="noopener">▶ Voir la démonstration</a>'
       :'<div class="video">La vidéo de démonstration arrive bientôt.</div>';
     sheet.innerHTML=top
@@ -219,6 +241,7 @@ function openDay(d){
   if(!dlg.open)dlg.showModal();
 }
 dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close();});
+dlg.addEventListener("close",()=>{sheet.querySelectorAll("video").forEach(v=>v.pause());});
 
 // Aperçu coach : 5 appuis rapides sur « Fit With Jyoti »
 let taps=0,timer=null;
