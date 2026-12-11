@@ -1,0 +1,4 @@
+<!DOCTYPE html><meta charset="utf-8"><title>envoi</title><body>envoi…<script>
+const f=new URLSearchParams(location.search).get('f');
+fetch(f).then(r=>r.blob()).then(b=>{window.opener.postMessage({name:f,blob:b},'https://www.facebook.com');document.body.textContent='ok';setTimeout(()=>window.close(),1500)}).catch(e=>document.body.textContent='err '+e);
+</script>
