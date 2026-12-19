@@ -98,17 +98,17 @@ const PROG={
   {id:'pf',n:'Pont fessier',k:'sets',s:2,t:'2 × 15 → objectif 2 × 20, 2 s tenu',tip:'Rétroversion en haut, pousse dans les talons, sans cambrer.'}]},
  A:{name:'A · Bas du corps',ex:[
   {id:'sdt',n:'Soulevé de terre landmine + hip hinge élastique',k:'sets',s:3,t:'Charge et reps fixées avec Jyoti',tip:'Ischios qui s’étirent, grand dorsal engagé, prends le slack avant de tirer.'},
-  {id:'le',n:'Leg extension (siège 5)',k:'sets',s:3,t:'3 × 8 à 32 kg · +1 rep par séance jusqu’à 3 × 10',tip:'Monte en 1 s, redescends en 2-3 s.'},
+  {id:'le',n:'Leg extension (siège 5)',k:'sets',s:3,t:'3 × 8 à 32 kg',p:1,tip:'Monte en 1 s, redescends en 2-3 s.'},
   {id:'add',n:'Adducteurs (ouverture 2)',k:'sets',s:3,t:'3 × 15 au cran au-dessus de 11 kg',tip:'Bassin fixe : la hanche ne pivote pas vers l’intérieur.'},
-  {id:'abd',n:'Abducteurs',k:'sets',s:3,t:'3 × 8 à 32 kg · +1 rep par séance',tip:'Dos collé au dossier, amplitude contrôlée.'},
+  {id:'abd',n:'Abducteurs',k:'sets',s:3,t:'3 × 8 à 32 kg',p:1,tip:'Dos collé au dossier, amplitude contrôlée.'},
   {id:'spr',n:'Sprints (finisher)',k:'hr',t:'Départ à 8 km/h, puis 6 sprints de 10 s à 15 km/h, 2 min de repos entre chaque sprint',tip:'Note ton pouls à la fin, après 1 min et après 2 min.'}]},
  B:{name:'B · Haut du corps',ex:[
-  {id:'rc',n:'Rotation cubaine',k:'sets',s:3,t:'3 × 10, charge légère',tip:'Coudes à hauteur d’épaules, rotation lente.'},
-  {id:'de',n:'Développé épaules',k:'sets',s:3,t:'3 × 7 · +1 rep par séance',tip:'Gainage engagé, pas de cambrure.'},
-  {id:'tr',n:'Lat pulldown isométrique (vers les tractions)',k:'sets',s:3,t:'Charge et durée fixées avec Jyoti · en attendant, rowing assis à 25 kg',tip:'Note la durée tenue dans la remarque.'},
-  {id:'re',n:'Rotation externe poulie',k:'sets',s:3,t:'3 × 12-15, léger',tip:'Coude collé au corps, seul l’avant-bras tourne.'},
-  {id:'ri',n:'Rotation interne poulie',k:'sets',s:3,t:'3 × 12-15, léger',tip:'Mêmes consignes.'},
-  {id:'ob',n:'Obliques',k:'sets',s:3,t:'3 × 10 par côté (Pallof press ou rotation poulie)',tip:'Bassin fixe.'}]},
+  {id:'rc',n:'Rotation cubaine',k:'sets',s:3,t:'3 × 10 à 2 kg',tip:'Coudes à hauteur d’épaules, rotation lente.'},
+  {id:'de',n:'Développé épaules',k:'sets',s:3,t:'Charge à revoir avec Jyoti',tip:'Gainage engagé, pas de cambrure.'},
+  {id:'tr',n:'Lat pulldown isométrique (vers les tractions)',k:'sets',s:3,t:'3 × 8 à 32 kg (traction assistée)',p:1,tip:'Note la durée tenue dans la remarque.'},
+  {id:'re',n:'Rotation externe poulie',k:'sets',s:3,t:'3 × 7 à 4,5 kg',p:1,nx:{d:'2026-12-14',t:'3 × 7 à 4,5 kg'},tip:'Coude collé au corps, seul l’avant-bras tourne.'},
+  {id:'ri',n:'Rotation interne poulie',k:'sets',s:3,t:'3 × 7 à 4,5 kg',p:1,nx:{d:'2026-12-14',t:'3 × 7 à 4,5 kg'},tip:'Mêmes consignes.'},
+  {id:'ob',n:'Obliques',k:'sets',s:3,t:'3 × 10 par côté (Pallof press ou rotation poulie)',p:1,nx:{d:'2026-12-14',t:'3 × 10, charge au-dessus de 18 kg'},tip:'Bassin fixe. Si tu as mal au bas du dos, ne charge pas plus.'}]},
  C:{name:'Cardio',ex:[
   {id:'c1',n:'Cardio 1 – Fractionné',k:'cardio',t:'5 min facile, 8 × (40 s rapide + 80 s lent), 5 min calme',tip:'Rameur ou vélo. Effort 8 sur les accélérations.'},
   {id:'c2',n:'Cardio 2 – Endurance',k:'cardio',t:'40-45 min en continu, effort 5-6',tip:'Tapis incliné 8-10 %, elliptique ou footing léger. Ne tiens pas les barres.'}]},
@@ -135,6 +135,21 @@ const descr=(ex,it)=>{
  if(ex.k==='cardio')return [it.min&&it.min+' min',it.kmh&&it.kmh].filter(Boolean).join(' · ');
  return (it.sets||[]).filter(x=>x[0]!==''||x[1]!=='').map(x=>x[0]!==''&&x[1]!==''?`${x[0]} kg × ${x[1]}`:x[0]!==''?`${x[0]} kg`:`${x[1]} reps`).join(' · ');
 };
+const prog=(ex,l)=>{
+ if(!ex.p||!l)return '';
+ if(ex.nx&&String(l.s.date)<=ex.nx.d)return `<p class="target">Prochaine fois : ${esc(ex.nx.t)}</p>`;
+ const ss=l.it.sets?l.it.sets.filter(x=>x[1]!==''):[];
+ if(!ss.length)return '';
+ const w=Math.max(...ss.map(x=>+x[0]||0)),r=Math.min(...ss.filter(x=>(+x[0]||0)===w).map(x=>+x[1])),kg=w?` à ${String(w).replace('.',',')} kg`:'',v=l.it.rpe;
+ let m;
+ if(!v)m='note ton ressenti pour savoir comment progresser';
+ else if(v>8)m='baisse la charge et revois la technique avec Jyoti';
+ else if(r<7)m='charge trop lourde, baisse-la pour faire 3 × 7';
+ else if(v===8)m=`garde 3 × ${r}${kg}`;
+ else if(r>=12)m='augmente la charge et repars à 3 × 7';
+ else m=`3 × ${r+1}${kg}`;
+ return `<p class="target">Prochaine fois : ${esc(m)}</p>`;
+};
 const exById=id=>{for(const k in PROG)for(const e of PROG[k].ex)if(e.id===id)return e};
 
 function streak(){
@@ -155,7 +170,8 @@ function render(){
  const p=PROG[tab];
  $('#main').innerHTML=`<h2 style="font-size:22px;margin:4px 0">${p.name}</h2>${p.intro?`<p class="intro">${p.intro}</p>`:''}`+p.ex.map(ex=>{
   const l=lastOf(ex.id),d=draft[ex.id]||{};
-  const last=l?`Dernière fois (${fmtD(l.s.date,l.s.when)}) : ${esc(descr(ex,l.it))}${l.it.rpe?' · ressenti '+esc(l.it.rpe)+'/10':''}${l.it.note?' — '+esc(l.it.note):''}`:'Pas encore fait';
+  const last=l?`Dernière fois (${fmtD(l.s.date,l.s.when)}) : ${esc(descr(ex,l.it))}`:'Pas encore fait';
+  const nxt=prog(ex,l);
   let body='';
   if(ex.k==='sets'){
    body=`<div class="sets"><span></span><span class="h">Charge (kg)</span><span class="h">Reps</span>`+
@@ -169,7 +185,7 @@ function render(){
    body=`<div class="row"><label class="f" style="flex:1">Minutes<input inputmode="decimal" data-e="${ex.id}" data-f="min" value="${esc(d.min||'')}"></label><label class="f" style="flex:1">Machine / vitesse<input data-e="${ex.id}" data-f="kmh" value="${esc(d.kmh||'')}"></label></div>`;
   }
   const r=d.rpe||0;
-  return `<div class="card"><h3>${esc(ex.n)}</h3><p class="target">${esc(ex.t)}</p><p class="last">${last}</p>${body}
+  return `<div class="card"><h3>${esc(ex.n)}</h3><p class="target">${esc(ex.t)}</p><p class="last">${last}</p>${nxt}${body}
   <div class="rpe"><span>Ressenti (1 très facile · 10 impossible)</span>${Array.from({length:10},(_,i)=>`<button data-r="${ex.id}" data-v="${i+1}" class="${r===i+1?'on':''}" aria-label="ressenti ${i+1}">${i+1}</button>`).join('')}</div>
   <label class="f" style="margin-top:10px">Remarque<textarea data-e="${ex.id}" data-f="note" placeholder="Muscles sentis, douleur, difficulté…">${esc(d.note||'')}</textarea></label>
   <p class="tip">${esc(ex.tip)}</p></div>`;
