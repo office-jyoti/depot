@@ -83,11 +83,11 @@ dialog pre{white-space:pre-wrap;font:14px/1.5 Poppins;background:var(--card);pad
 {
 const PROG={
  A:{name:'A · Dos & jambes',ex:[
-  {id:'tv',n:'Tirage vertical',k:'sets',s:3,t:'3 × 7 à 39 kg · progression selon ton ressenti',tip:'Poitrine sortie, barre jusque sous le menton, remonte lentement.'},
+  {id:'tv',n:'Tirage vertical',k:'sets',s:3,t:'3 × 7 à 39 kg',tip:'Poitrine sortie, barre jusque sous le menton, remonte lentement.'},
   {id:'sp',n:'Scapula pull',k:'sets',s:3,t:'3 × 8, tenir 2 s en haut',tip:'Bras tendus, seules les omoplates bougent. Sangles si les mains font mal.'},
-  {id:'th',n:'Tirage horizontal diverging',k:'sets',s:3,t:'3 × 7 à 39 kg · progression selon ton ressenti',tip:'Coudes vers l’arrière, serre les omoplates 1 s. Sangles autorisées.'},
-  {id:'pr',n:'Presse à jambes',k:'sets',s:3,t:'3 × 7 · charge validée avec Jyoti · progression selon ton ressenti',tip:'Genoux dans l’axe des pieds, pas de verrouillage en haut.'},
-  {id:'ht',n:'Hip thrust',k:'sets',s:3,t:'3 × 7 · charge validée avec Jyoti · progression selon ton ressenti',tip:'Extension complète de hanche, rétroversion, serre 2 s.'}]},
+  {id:'th',n:'Tirage horizontal diverging',k:'sets',s:3,t:'3 × 7 à 39 kg',tip:'Coudes vers l’arrière, serre les omoplates 1 s. Sangles autorisées.'},
+  {id:'pr',n:'Presse à jambes',k:'sets',s:3,t:'3 × 7 · charge validée avec Jyoti',tip:'Genoux dans l’axe des pieds, pas de verrouillage en haut.'},
+  {id:'ht',n:'Hip thrust',k:'sets',s:3,t:'3 × 7 · charge validée avec Jyoti',tip:'Extension complète de hanche, rétroversion, serre 2 s.'}]},
  B:{name:'B · Full body & cardio',ex:[
   {id:'cp',n:'Chest press',k:'sets',s:3,t:'3 × 15 à 18 kg, mains verticales',tip:'Épaules basses, loin des oreilles : si tu sens le cou ou le haut des épaules, baisse la charge.'},
   {id:'cb',n:'Curl biceps',k:'sets',s:3,t:'3 × 15 à 9 kg',tip:'Coudes fixes, mouvement lent.'},
@@ -133,7 +133,6 @@ const descr=(ex,it)=>{
  if(ex.k==='cardio')return [it.min&&it.min+' min',it.kmh&&it.kmh+' km/h'].filter(Boolean).join(' · ');
  return (it.sets||[]).filter(x=>x[0]!==''||x[1]!=='').map(x=>(x[0]!==''?x[0]+' kg × ':'')+x[1]).join(' · ');
 };
-const RULE='<p class="tip" style="margin:0 0 4px">Progression : ressenti sous 8/10 → +1 rep (3 × 7, 3 × 8… jusqu’à 3 × 12). Arrivée à 3 × 12 → plus de charge et retour à 3 × 7. Ressenti à 8 → on garde. Au-dessus de 8 → on baisse la charge et on revoit la technique.</p>';
 const prog=l=>{
  const ss=l&&l.it.sets?l.it.sets.filter(x=>x[1]!==''):[];
  if(!ss.length)return '<p class="target">Prochaine fois : 3 × 7</p>';
@@ -158,7 +157,7 @@ function render(){
  $('#bar').style.display=tab==='H'?'none':'';
  if(tab==='H')return renderHist();
  const p=PROG[tab];
- $('#main').innerHTML=`<h2 style="font-size:22px;margin:4px 0">${p.name}</h2>`+(p.ex.some(e=>String(e.t||'').startsWith('3 × 7'))?RULE:'')+p.ex.map(ex=>{
+ $('#main').innerHTML=`<h2 style="font-size:22px;margin:4px 0">${p.name}</h2>`+p.ex.map(ex=>{
   const l=lastOf(ex.id),d=draft[ex.id]||{};
   const last=l?`Dernière fois (${fmtD(l.s.date)}) : ${esc(descr(ex,l.it))}`:'Pas encore fait';
   const nxt=String(ex.t||'').startsWith('3 × 7')?prog(l):'';
