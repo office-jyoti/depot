@@ -44,6 +44,16 @@
   .ok { background:#e6f7ef; color:#13643f; display:block; }
   .err { background:#fdecec; color:#9b1c1c; display:block; }
   .hidden { display:none; }
+  .carte { margin-top:16px; }
+  .carte h2 { margin-bottom:12px; }
+  .addr { border-top:1px solid #eef2f6; padding:12px 0; }
+  .addr:first-of-type { border-top:0; padding-top:0; }
+  .addr b { display:block; font-size:14px; }
+  .addr p { margin:2px 0 8px; font-size:13px; color:#5b6b80; }
+  .addr a.mail { display:block; font-size:15px; font-weight:600; color:var(--nuit); word-break:break-all; text-decoration:none; padding:4px 0; }
+  .row { display:flex; gap:8px; }
+  .row button, .row a.btn { margin-top:6px; width:auto; flex:1; padding:10px; font-size:14px; background:var(--fond); color:var(--nuit); border:1px solid #cfd8e3; text-align:center; text-decoration:none; border-radius:10px; font-weight:700; }
+  .vcard { display:block; margin-top:14px; padding:12px; border-radius:10px; background:var(--nuit); color:#fff; text-align:center; font-weight:700; text-decoration:none; }
   footer { text-align:center; font-size:12px; color:#7a8899; padding:18px; line-height:1.5; }
 </style>
 </head>
@@ -80,6 +90,23 @@
     <div class="msg" id="msg"></div>
     <ul class="list" id="results"></ul>
   </div>
+
+  <div class="card carte hidden" id="carte">
+    <h2>Mes adresses d'envoi</h2>
+    <div class="addr hidden" id="a-odoo">
+      <b>Factures fournisseurs par e-mail</b>
+      <p>Transférez-y une facture reçue par mail : elle arrive directement dans votre Odoo.</p>
+      <a class="mail" id="odoo-mail"></a>
+      <div class="row"><button type="button" data-copy="odoo-mail">Copier l'adresse</button></div>
+    </div>
+    <div class="addr">
+      <b>Autres courriers pour JYOTI</b>
+      <p>Contrats, documents PTI, courriers administratifs…</p>
+      <a class="mail" id="jyoti-mail" href="mailto:Jyoti@Feytongs.onmicrosoft.com">Jyoti@Feytongs.onmicrosoft.com</a>
+      <div class="row"><button type="button" data-copy="jyoti-mail">Copier l'adresse</button></div>
+    </div>
+    <a class="vcard" id="vcard" download="JYOTI.vcf">Ajouter à mes contacts</a>
+  </div>
 </main>
 <footer>Vos documents sont transmis de façon chiffrée, directement dans votre comptabilité Odoo,<br>et lus automatiquement pour en extraire les montants. Ils ne sont stockés nulle part ailleurs.</footer>
 
@@ -109,11 +136,30 @@
       $('hello').textContent = 'Bonjour ' + d.name + ' 👋';
       d.types.forEach(function (t) { var o = document.createElement('option'); o.textContent = t; $('type').appendChild(o); });
       show('app');
+      carte(d);
     })
     .catch(function () {
       show('invalid');
       $('invalid').querySelector('p').textContent = 'Connexion impossible pour le moment. Vérifiez votre connexion internet puis rechargez la page.';
     });
+
+  /* Carte de visite : l'adresse achats de l'Odoo du client (renvoyée par le relais) et l'adresse de Jyoti */
+  function carte(d) {
+    var alias = typeof d.alias === 'string' && /^[a-z0-9._+-]+@[a-z0-9.-]+\.odoo\.com$/i.test(d.alias) ? d.alias : '';
+    if (alias) { $('odoo-mail').textContent = alias; $('odoo-mail').href = 'mailto:' + alias; $('a-odoo').classList.remove('hidden'); }
+    var v = ['BEGIN:VCARD', 'VERSION:3.0', 'FN:JYOTI – Just Your Office Tasks & Invoices', 'ORG:JYOTI',
+      'EMAIL;TYPE=WORK:Jyoti@Feytongs.onmicrosoft.com'];
+    if (alias) v.push('EMAIL;TYPE=INTERNET:' + alias, 'NOTE:Factures fournisseurs (Odoo) : ' + alias);
+    v.push('URL:https://depot.jyoti.live/?k=' + K, 'END:VCARD');
+    $('vcard').href = URL.createObjectURL(new Blob([v.join('\r\n')], { type: 'text/vcard' }));
+    $('carte').classList.remove('hidden');
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-copy]'); if (!b) return;
+    var t = $(b.getAttribute('data-copy')).textContent, old = b.textContent;
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { b.textContent = 'Copié ✔'; }, function () { b.textContent = t; })
+      .then(function () { setTimeout(function () { b.textContent = old; }, 2000); });
+  });
 
   $('drop').onclick = function () { $('files').click(); };
   $('drop').onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') $('files').click(); };
